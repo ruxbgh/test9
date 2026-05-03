@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Diplome Școlare</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<style>
+:root{
+  --p:#1a3a6e;--p2:#2355a0;--pl:#e8f0fb;
+  --ok:#1a6e3a;--okl:#e8f5ec;
+  --err:#9b1c1c;--errl:#fef2f2;
+  --warn:#92400e;--warnl:#fffbeb;
+  --bd:#cdd5e0;--bg:#eef2f8;--card:#fff;
+  --txt:#111827;--mu:#6b7280;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+header{
+  background:linear-gradient(130deg,#0d2050,#1a3a6e 55%,#1e4fa0);
+  color:#fff;padding:16px 28px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 2px 16px rgba(0,0,0,.25)
+}
+.logo{width:42px;height:42px;background:rgba(255,255,255,.12);border-radius:11px;
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+  border:1px solid rgba(255,255,255,.2);flex-shrink:0}
+header h1{font-size:1.25rem;font-weight:700;letter-spacing:-.3px}
+header p{font-size:.73rem;opacity:.7;margin-top:2px}
+.hloc{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  border-radius:20px;padding:4px 11px;font-size:.68rem;color:rgba(255,255,255,.8);white-space:nowrap}
+
+.wrap{max-width:960px;margin:0 auto;padding:24px 14px 60px}
+
+/* Steps */
+.steps{display:flex;margin-bottom:24px;background:var(--card);border-radius:12px;
+  border:1px solid var(--bd);overflow:hidden;box-shadow:var(--sh)}
+.step{flex:1;padding:13px 8px;text-align:center;border-right:1px solid var(--bd);transition:.2s}
+.step:last-child{border-right:none}
+.step.active{background:var(--pl)}
+.step.done{background:var(--okl)}
+.sn{width:24px;height:24px;border-radius:50%;background:var(--bd);color:var(--mu);
+  font-weight:700;font-size:.75rem;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 4px;transition:.2s}
+.step.active .sn{background:var(--p2);color:#fff}
+.step.done .sn{background:var(--ok);color:#fff}
+.sl{font-size:.7rem;font-weight:600;color:var(--mu)}
+.step.active .sl{color:var(--p2)}
+.step.done .sl{color:var(--ok)}
+
+/* Card */
+.card{background:var(--card);border-radius:13px;padding:24px;margin-bottom:18px;
+  box-shadow:var(--sh);border:1px solid var(--bd)}
+.ct{font-size:.93rem;font-weight:700;color:var(--p);margin-bottom:14px;
+  display:flex;align-items:center;gap:7px}
+
+/* Upload */
+.uz{border:2px dashed var(--bd);border-radius:11px;padding:20px 16px;text-align:center;
+  cursor:pointer;transition:.2s;background:#f9fafb;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:95px}
+.uz:hover,.uz.drag{border-color:var(--p2);background:var(--pl)}
+.uz.ok{border-style:solid;border-color:var(--ok);background:var(--okl)}
+.uz input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.ui{font-size:1.9rem}
+.ul{font-size:.8rem;font-weight:600;color:var(--mu)}
+.uz.ok .ul{color:var(--ok)}
+.uh{font-size:.68rem;color:var(--mu)}
+
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.tz{border:2px dashed var(--bd);border-radius:10px;padding:13px 8px;text-align:center;
+  cursor:pointer;transition:.2s;background:#f9fafb;position:relative}
+.tz:hover{border-color:var(--p2);background:var(--pl)}
+.tz.ok{border-style:solid;border-color:var(--ok);background:var(--okl)}
+.tz input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.tb{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.66rem;font-weight:700;margin-bottom:6px;color:#fff}
+.bI{background:#b07d10}.bII{background:#697a85}.bIII{background:#9c6b2e}.bM{background:#1a3a6e}.bP{background:#1a5c3a}
+.tn{font-size:.7rem;font-weight:600;color:var(--mu)}
+.tz.ok .tn{color:var(--ok)}
+
+/* Form */
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+@media(max-width:540px){.fr{grid-template-columns:1fr}}
+.fg{display:flex;flex-direction:column;gap:4px}
+label{font-size:.7rem;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+input[type=text]{border:1.5px solid var(--bd);border-radius:8px;padding:8px 11px;
+  font-size:.87rem;color:var(--txt);font-family:inherit;width:100%;transition:.2s;background:#fff}
+input[type=text]:focus{outline:none;border-color:var(--p2)}
+select{border:1.5px solid var(--bd);border-radius:8px;padding:7px 9px;
+  font-size:.83rem;color:var(--txt);font-family:inherit;width:100%;background:#fff}
+select:focus{outline:none;border-color:var(--p2)}
+
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:11px}
+
+/* Alerts */
+.al{padding:10px 13px;border-radius:8px;font-size:.8rem;margin-bottom:12px;
+  display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.ai{background:var(--pl);color:var(--p);border:1px solid #b0c8e8}
+.as{background:var(--okl);color:var(--ok);border:1px solid #9fd0b0}
+.aw{background:var(--warnl);color:var(--warn);border:1px solid #f0c060}
+.ae{background:var(--errl);color:var(--err);border:1px solid #f0a0a0}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 20px;border-radius:8px;font-size:.84rem;font-weight:600;
+  cursor:pointer;border:none;transition:.18s;font-family:inherit}
+.bp{background:var(--p2);color:#fff}
+.bp:hover{background:#1a3a6e;transform:translateY(-1px);box-shadow:0 4px 12px rgba(35,85,160,.3)}
+.bs{background:var(--ok);color:#fff}
+.bs:hover{background:#145c2e;transform:translateY(-1px)}
+.bo{background:#fff;color:var(--p2);border:1.5px solid var(--p2)}
+.bo:hover{background:var(--pl)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.bsm{padding:5px 12px;font-size:.74rem}
+.bg{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+
+/* Table */
+.tw{overflow-x:auto;max-height:330px;overflow-y:auto;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+thead th{background:var(--p);color:#fff;padding:8px 10px;text-align:left;
+  font-size:.68rem;text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0;z-index:1}
+tbody tr:nth-child(even){background:#f7f9ff}
+tbody tr:hover{background:var(--pl)}
+td{padding:6px 9px;border-bottom:1px solid #eef0f7;vertical-align:middle}
+td input[type=text]{padding:4px 7px;font-size:.76rem;border-radius:5px;border:1.5px solid var(--bd)}
+td input:focus{outline:none;border-color:var(--p2)}
+.dr{background:none;border:none;color:#ccc;cursor:pointer;font-size:.88rem;padding:2px 4px;border-radius:4px}
+.dr:hover{color:var(--err);background:var(--errl)}
+
+/* Stats */
+.sb{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.sc{background:#fff;border:1px solid var(--bd);border-radius:20px;padding:3px 11px;
+  font-size:.73rem;font-weight:600;color:var(--txt);display:flex;align-items:center;gap:5px}
+.sd{width:7px;height:7px;border-radius:50%}
+
+/* Downloads */
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:11px;margin-top:10px}
+.dc{background:var(--pl);border:1.5px solid #b0c8e8;border-radius:11px;padding:15px 13px;text-align:center;transition:.2s}
+.dc:hover{border-color:var(--p2);box-shadow:0 3px 11px rgba(35,85,160,.12)}
+.dbadge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:.66rem;font-weight:700;color:#fff;margin-bottom:7px}
+.dcnt{font-size:1.5rem;font-weight:700;color:var(--p)}
+.dlbl{font-size:.68rem;color:var(--mu);margin-top:1px}
+.dbtn{margin-top:9px;display:block;background:var(--p2);color:#fff;padding:7px;
+  border-radius:7px;font-size:.74rem;font-weight:600;cursor:pointer;border:none;width:100%;font-family:inherit;transition:.15s}
+.dbtn:hover{background:var(--p)}
+.dbtn:disabled{opacity:.35;cursor:not-allowed}
+.dall{background:var(--okl);border:1.5px solid #9fd0b0;border-radius:11px;padding:13px;
+  text-align:center;grid-column:1/-1}
+.dall .dbtn{background:var(--ok)}.dall .dbtn:hover{background:#145c2e}
+
+/* Progress */
+.pbw{background:#dde4f0;border-radius:20px;height:6px;overflow:hidden;margin-top:7px}
+.pbi{height:100%;background:linear-gradient(90deg,var(--p2),#6090d8);border-radius:20px;transition:width .3s}
+
+/* Spinner */
+.sp{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,.1);
+  border-top-color:var(--p2);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.spw{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Calibration overlay */
+.cal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;
+  display:flex;align-items:center;justify-content:center}
+.cal-box{background:#fff;border-radius:16px;padding:24px;width:min(640px,95vw);max-height:90vh;overflow-y:auto}
+.cal-preview{position:relative;display:inline-block;cursor:crosshair;border:2px solid var(--bd);border-radius:8px;overflow:hidden}
+.cal-preview canvas{display:block;max-width:100%}
+.cal-dot{position:absolute;width:10px;height:10px;background:#e53;border-radius:50%;
+  transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #fff}
+.cal-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cal-field{display:flex;flex-direction:column;gap:3px;cursor:pointer;padding:6px 8px;
+  border-radius:6px;border:1.5px solid var(--bd);transition:.15s;background:#f9fafb}
+.cal-field:hover{border-color:var(--p2);background:var(--pl)}
+.cal-field.active{border-color:#e53;background:#fff3f0}
+.cal-field.placed{border-color:var(--ok);background:var(--okl)}
+.cal-fname{font-size:.72rem;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.3px}
+.cal-fval{font-size:.78rem;color:var(--txt)}
+.cal-pos{font-size:.66rem;color:var(--ok)}
+
+.sec{display:none}.sec.vis{display:block}
+
+footer{text-align:center;padding:18px;color:var(--mu);font-size:.7rem;border-top:1px solid var(--bd);margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎓</div>
+  <div>
+    <h1>Generator Diplome Școlare</h1>
+    <p>Completare automată din tabel nominal · 100% în browser, fără server</p>
+  </div>
+  <div class="hloc">🔒 Date locale</div>
+</header>
+
+<div class="wrap">
+  <div class="steps">
+    <div class="step active" id="step1"><div class="sn">1</div><div class="sl">Fișiere</div></div>
+    <div class="step" id="step2"><div class="sn">2</div><div class="sl">Coloane</div></div>
+    <div class="step" id="step3"><div class="sn">3</div><div class="sl">Date comune</div></div>
+    <div class="step" id="step4"><div class="sn">4</div><div class="sl">Verificare</div></div>
+    <div class="step" id="step5"><div class="sn">5</div><div class="sl">Descărcare</div></div>
+  </div>
+
+  <!-- SEC 1 -->
+  <div class="sec vis" id="sec1">
+    <div class="card">
+      <div class="ct">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Pasul 1 — Încărcare fișiere
+      </div>
+      <div class="al ai" style="margin-bottom:16px">
+        ℹ️ Aplicația funcționează complet în browser — niciun fișier nu este trimis pe internet.
+        Încarcă <strong>tabelul nominal PDF</strong> și cel puțin un <strong>template de diplomă PDF</strong>.
+      </div>
+
+      <div style="margin-bottom:18px">
+        <div style="font-size:.8rem;font-weight:600;color:var(--mu);margin-bottom:7px">📋 Tabel nominal elevi (PDF)</div>
+        <div class="uz" id="zu" style="max-width:440px">
+          <input type="file" accept=".pdf" id="ft" onchange="loadTabel(this)">
+          <div class="ui">📋</div>
+          <div class="ul" id="lt">Click sau trage fișierul PDF cu tabelul elevilor</div>
+          <div class="uh">Trebuie să conțină un tabel cu: elev, clasă, școală, premiu etc.</div>
+        </div>
+      </div>
+
+      <div style="font-size:.8rem;font-weight:600;color:var(--mu);margin-bottom:7px">🎓 Template-uri diplome <span style="font-weight:400">(cel puțin unul)</span></div>
+      <div class="tg">
+        <div class="tz" id="tz-I"><input type="file" accept=".pdf" onchange="loadTmpl('I',this)">
+          <span class="tb bI">Premiul I</span><div class="tn" id="tl-I">Click / trage PDF</div></div>
+        <div class="tz" id="tz-II"><input type="file" accept=".pdf" onchange="loadTmpl('II',this)">
+          <span class="tb bII">Premiul II</span><div class="tn" id="tl-II">Click / trage PDF</div></div>
+        <div class="tz" id="tz-III"><input type="file" accept=".pdf" onchange="loadTmpl('III',this)">
+          <span class="tb bIII">Premiul III</span><div class="tn" id="tl-III">Click / trage PDF</div></div>
+        <div class="tz" id="tz-M"><input type="file" accept=".pdf" onchange="loadTmpl('M',this)">
+          <span class="tb bM">Mențiune</span><div class="tn" id="tl-M">Click / trage PDF</div></div>
+        <div class="tz" id="tz-P"><input type="file" accept=".pdf" onchange="loadTmpl('P',this)">
+          <span class="tb bP">Participare</span><div class="tn" id="tl-P">Click / trage PDF</div></div>
+      </div>
+
+      <div id="a1" style="margin-top:14px"></div>
+      <div class="bg">
+        <button class="btn bp" id="btn-parse" onclick="parseTabel()" disabled>Analizează tabelul →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEC 2 -->
+  <div class="sec" id="sec2">
+    <div class="card">
+      <div class="ct">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>
+        Pasul 2 — Mapare coloane
+      </div>
+      <p style="font-size:.79rem;color:var(--mu);margin-bottom:9px">
+        Am detectat <strong id="ncols">0</strong> coloane și <strong id="nrows">0</strong> rânduri.
+        Asociază fiecare câmp al diplomei cu coloana corespunzătoare din tabel.
+      </p>
+      <div id="prev-row" class="al ai" style="font-size:.73rem;word-break:break-word;margin-bottom:12px"></div>
+      <div class="cg" id="cg"></div>
+      <div id="a2" style="margin-top:11px"></div>
+      <div class="bg">
+        <button class="btn bo" onclick="go(1)">← Înapoi</button>
+        <button class="btn bp" onclick="applyMap()">Aplică maparea →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEC 3 -->
+  <div class="sec" id="sec3">
+    <div class="card">
+      <div class="ct">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Pasul 3 — Date comune + calibrare poziții
+      </div>
+      <div class="al ai" style="margin-bottom:14px">
+        ℹ️ Completează datele comune (se aplică pe toate diplomele), apoi calibrează pozițiile
+        câmpurilor pe template apăsând <strong>Calibrează poziții</strong>.
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Inspector Școlar General</label><input type="text" id="ig" placeholder="Prof. dr. Popescu Ion"/></div>
+        <div class="fg"><label>Inspector de Specialitate</label><input type="text" id="is" placeholder="Prof. Ionescu Maria"/></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Concurs / Olimpiadă</label><input type="text" id="co" placeholder="Olimpiada Națională de Matematică"/></div>
+        <div class="fg"><label>Anul școlar</label><input type="text" id="as2" placeholder="2024–2025"/></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Data acordării</label><input type="text" id="da" placeholder="15 mai 2025"/></div>
+        <div class="fg"><label>Localitatea organizatoare</label><input type="text" id="lo" placeholder="Cluj-Napoca"/></div>
+      </div>
+
+      <!-- Per-template calibration -->
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)">
+        <div style="font-size:.82rem;font-weight:600;color:var(--p);margin-bottom:10px">
+          📐 Calibrare poziții text pe template
+        </div>
+        <div id="cal-buttons" class="bg"></div>
+        <div class="al aw" style="margin-top:10px;display:none" id="cal-hint">
+          Apasă pe template ca să plasezi câmpurile. Selectează un câmp din listă, apoi click pe template unde vrei să apară textul.
+        </div>
+      </div>
+
+      <div class="bg" style="margin-top:16px">
+        <button class="btn bo" onclick="go(2)">← Înapoi</button>
+        <button class="btn bp" onclick="go(4)">Continuă →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEC 4 -->
+  <div class="sec" id="sec4">
+    <div class="card">
+      <div class="ct">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Pasul 4 — Verificare și editare
+      </div>
+      <div id="sb" class="sb"></div>
+      <div id="tmpl-warn" class="al aw" style="display:none"></div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Elev</th><th>Clasă</th><th>Unitate școlară</th>
+            <th>Localitate, Județ</th><th>Profesor</th><th>Premiu</th><th></th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+      <div class="bg" style="margin-top:9px">
+        <button class="btn bo bsm" onclick="addRow()">+ Adaugă rând</button>
+      </div>
+      <div id="a4" style="margin-top:9px"></div>
+      <div class="bg">
+        <button class="btn bo" onclick="go(3)">← Înapoi</button>
+        <button class="btn bs" onclick="generate()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Generează diplomele
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEC 5 -->
+  <div class="sec" id="sec5">
+    <div class="card">
+      <div class="ct">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Pasul 5 — Descărcare
+      </div>
+      <div id="prog" style="display:none">
+        <div class="al ai"><span class="sp"></span><span id="pt" style="margin-left:4px">Se procesează...</span></div>
+        <div class="pbw"><div class="pbi" id="pbi" style="width:0%"></div></div>
+      </div>
+      <div id="dg" class="dg" style="display:none"></div>
+      <div id="a5" style="margin-top:10px"></div>
+      <div class="bg">
+        <button class="btn bo" onclick="go(4)">← Editare</button>
+        <button class="btn bo" onclick="resetAll()">🔄 Generare nouă</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Generator Diplome Școlare · Toate datele sunt procesate local în browser · niciun fișier nu este trimis pe internet</footer>
+
+<!-- Calibration overlay -->
+<div class="cal-overlay" id="cal-overlay" style="display:none">
+  <div class="cal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="font-size:.95rem;font-weight:700;color:var(--p)">📐 Calibrare poziții — <span id="cal-title"></span></div>
+      <button class="btn bp bsm" onclick="saveCalibration()">✓ Salvează</button>
+    </div>
+    <p style="font-size:.78rem;color:var(--mu);margin-bottom:12px">
+      1. Selectează un câmp din listă (click).  2. Click pe imagine unde vrei să apară textul.
+      Poți repositiona oricând. Câmpurile neselectate nu vor fi scrise pe diplomă.
+    </p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div class="cal-preview" id="cal-preview">
+          <canvas id="cal-canvas"></canvas>
+          <!-- dots injected by JS -->
+        </div>
+      </div>
+      <div style="flex:0 0 210px">
+        <div style="font-size:.72rem;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px">Câmpuri</div>
+        <div class="cal-fields" id="cal-fields" style="display:flex;flex-direction:column;gap:5px"></div>
+        <div style="margin-top:10px">
+          <button class="btn bo bsm" style="width:100%" onclick="resetCalibration()">↺ Resetează pozițiile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// PDF.js worker
+// ═══════════════════════════════════════════════════════════════════════
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ═══════════════════════════════════════════════════════════════════════
+// Embedded fonts (DejaVu subset — suportă diacritice românești)
+// ═══════════════════════════════════════════════════════════════════════
+const FONT_REG_B64  =  + FONT_REG + ;
+const FONT_BOLD_B64 =  + FONT_BOLD + ;
+
+function b64ToArrayBuffer(b64) {
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// State
+// ═══════════════════════════════════════════════════════════════════════
+const S = {
+  tabel: null,       // ArrayBuffer
+  tmpls: {},         // { 'I': ArrayBuffer, ... }
+  cols: [],
+  rows: [],
+  mapping: {},
+  students: [],
+  pdfs: {},
+  // Calibration: per-type, per-field positions as fraction {x, y} of page
+  calib: {},         // { 'I': { name:{x,y}, clasa:{x,y}, ... }, ... }
+};
+
+// Default positions (fraction from top-left, 0..1)
+const DEFAULT_POS = {
+  concurs:           { x: 0.5, y: 0.27 },
+  name:              { x: 0.5, y: 0.38 },
+  clasa:             { x: 0.5, y: 0.44 },
+  scoala:            { x: 0.5, y: 0.49 },
+  localitate:        { x: 0.5, y: 0.54 },
+  profesor:          { x: 0.5, y: 0.59 },
+  premiu:            { x: 0.5, y: 0.65 },
+  an_scolar:         { x: 0.5, y: 0.72 },
+  data_acordarii:    { x: 0.5, y: 0.76 },
+  localitate_org:    { x: 0.5, y: 0.80 },
+  insp_general:      { x: 0.12, y: 0.87 },
+  insp_specialitate: { x: 0.88, y: 0.87 },
+};
+
+const CAL_FIELDS = [
+  { k: 'name',              lbl: 'Numele elevului',      sz: 14, bold: true  },
+  { k: 'clasa',             lbl: 'Clasa',                sz: 12, bold: false },
+  { k: 'scoala',            lbl: 'Unitate școlară',      sz: 12, bold: false },
+  { k: 'localitate',        lbl: 'Localitate, Județ',    sz: 12, bold: false },
+  { k: 'profesor',          lbl: 'Profesor',             sz: 12, bold: false },
+  { k: 'premiu',            lbl: 'Tipul premiului',      sz: 14, bold: true  },
+  { k: 'concurs',           lbl: 'Concurs/Olimpiadă',    sz: 12, bold: true  },
+  { k: 'an_scolar',         lbl: 'Anul școlar',          sz: 10, bold: false },
+  { k: 'data_acordarii',    lbl: 'Data acordării',       sz: 10, bold: false },
+  { k: 'localitate_org',    lbl: 'Localitate organizat.',sz: 10, bold: false },
+  { k: 'insp_general',      lbl: 'Inspector General',    sz: 9,  bold: false },
+  { k: 'insp_specialitate', lbl: 'Inspector Specialit.', sz: 9,  bold: false },
+];
+
+const TYPES = {
+  I:  {label:'Premiul I',  col:'#b07d10'},
+  II: {label:'Premiul II', col:'#697a85'},
+  III:{label:'Premiul III',col:'#9c6b2e'},
+  M:  {label:'Mențiune',  col:'#1a3a6e'},
+  P:  {label:'Participare',col:'#1a5c3a'},
+};
+const AWARD_LABELS = {I:'Premiul I',II:'Premiul II',III:'Premiul III',M:'Mențiune',P:'Participare'};
+
+const FIELDS_MAP = [
+  {k:'name',      lbl:'Numele elevului',    req:true },
+  {k:'clasa',     lbl:'Clasa',              req:false},
+  {k:'scoala',    lbl:'Unitate școlară',    req:false},
+  {k:'localitate',lbl:'Localitate + Județ', req:false},
+  {k:'profesor',  lbl:'Profesor',           req:false},
+  {k:'premiu',    lbl:'Tipul premiului',    req:true },
+];
+
+const PNORM = {
+  'i':'I','1':'I','loc 1':'I','locul 1':'I','locul i':'I','premiul i':'I',
+  'ii':'II','2':'II','loc 2':'II','locul 2':'II','locul ii':'II','premiul ii':'II',
+  'iii':'III','3':'III','loc 3':'III','locul 3':'III','locul iii':'III','premiul iii':'III',
+  'men':'M','men.':'M','mențiune':'M','mentiune':'M','m':'M',
+  'part':'P','participare':'P','participat':'P','p':'P',
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// Navigation
+// ═══════════════════════════════════════════════════════════════════════
+function go(n) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('vis'));
+  document.getElementById('sec'+n).classList.add('vis');
+  document.querySelectorAll('.step').forEach((s,i) => {
+    s.classList.remove('active','done');
+    if (i+1 < n) s.classList.add('done');
+    if (i+1 === n) s.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if (n === 3) buildCalButtons();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// File loading
+// ═══════════════════════════════════════════════════════════════════════
+function readFile(file) {
+  return new Promise((res,rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = rej;
+    r.readAsArrayBuffer(file);
+  });
+}
+
+async function loadTabel(inp) {
+  if (!inp.files[0]) return;
+  S.tabel = await readFile(inp.files[0]);
+  document.getElementById('zu').classList.add('ok');
+  document.getElementById('lt').textContent = '✓ ' + inp.files[0].name;
+  checkReady();
+}
+
+async function loadTmpl(type, inp) {
+  if (!inp.files[0]) return;
+  S.tmpls[type] = await readFile(inp.files[0]);
+  // Init default calibration for this type
+  if (!S.calib[type]) {
+    S.calib[type] = {};
+    CAL_FIELDS.forEach(f => { S.calib[type][f.k] = {...DEFAULT_POS[f.k]}; });
+  }
+  document.getElementById('tz-'+type).classList.add('ok');
+  document.getElementById('tl-'+type).textContent = '✓ ' + inp.files[0].name;
+  checkReady();
+}
+
+function checkReady() {
+  const ok = S.tabel && Object.keys(S.tmpls).length > 0;
+  document.getElementById('btn-parse').disabled = !ok;
+  if (!S.tabel) sa('a1','info','📋 Încarcă tabelul nominal PDF.');
+  else if (!Object.keys(S.tmpls).length) sa('a1','warn','🎓 Încarcă cel puțin un template de diplomă.');
+  else ca('a1');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// PDF.js — extract table
+// ═══════════════════════════════════════════════════════════════════════
+async function parseTabel() {
+  const btn = document.getElementById('btn-parse');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spw"></span> Analizez...';
+  ca('a1');
+  try {
+    const {cols, rows} = await extractTable(S.tabel);
+    if (!rows.length) throw new Error('Nu s-au găsit date tabulare în PDF. Asigurați-vă că PDF-ul conține text selectabil (nu e scanat/imagine).');
+    S.cols = cols; S.rows = rows;
+    buildMapUI();
+    go(2);
+  } catch(e) {
+    sa('a1','error','❌ '+e.message);
+  } finally {
+    btn.disabled = false; btn.innerHTML = 'Analizează tabelul →'; checkReady();
+  }
+}
+
+async function extractTable(buffer) {
+  const pdf = await pdfjsLib.getDocument({data: buffer.slice(0), verbosity: 0}).promise;
+  let allItems = []; // {x, y, text, page}
+
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const vp = page.getViewport({scale: 1});
+    const content = await page.getTextContent({includeMarkedContent: false});
+
+    for (const item of content.items) {
+      if (!item.str || !item.str.trim()) continue;
+      // PDF coords are bottom-up; flip Y so 0 = top
+      const y = vp.height - item.transform[5];
+      allItems.push({x: item.transform[4], y, text: item.str.trim(), w: item.width || 0});
+    }
+  }
+
+  if (!allItems.length) return {cols:[], rows:[]};
+
+  // Cluster items into rows by Y proximity (tolerance = half typical line height)
+  allItems.sort((a,b) => a.y - b.y);
+  const ROW_TOL = 6; // pt
+  const lineGroups = [];
+  let cur = [allItems[0]];
+  for (let i = 1; i < allItems.length; i++) {
+    if (Math.abs(allItems[i].y - cur[0].y) <= ROW_TOL) {
+      cur.push(allItems[i]);
+    } else {
+      lineGroups.push(cur);
+      cur = [allItems[i]];
+    }
+  }
+  lineGroups.push(cur);
+
+  // Filter out lines with only 1 item (likely header/footer labels, not table cells)
+  // Keep if ≥2 items OR if it has a reasonable x-spread
+  const tableLines = lineGroups.filter(line => {
+    if (line.length >= 2) return true;
+    return false;
+  });
+
+  if (!tableLines.length) return {cols:[], rows:[]};
+
+  // Determine column boundaries using the line with most items (likely header)
+  const widestLine = tableLines.reduce((a,b) => a.length >= b.length ? a : b);
+  // Sort items in each line by X
+  tableLines.forEach(line => line.sort((a,b) => a.x - b.x));
+  widestLine.sort((a,b) => a.x - b.x);
+
+  // Build column x-boundaries from widest line
+  const colXs = widestLine.map(item => item.x);
+
+  // Assign each item to nearest column
+  function nearestCol(x) {
+    let best = 0, bestDist = Infinity;
+    colXs.forEach((cx, i) => {
+      const d = Math.abs(x - cx);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    return best;
+  }
+
+  const grid = tableLines.map(line => {
+    const row = new Array(colXs.length).fill('');
+    line.forEach(item => {
+      const col = nearestCol(item.x);
+      row[col] = row[col] ? row[col] + ' ' + item.text : item.text;
+    });
+    return row;
+  });
+
+  // First row = headers
+  const cols = grid[0];
+  const rows = grid.slice(1).filter(r => r.some(c => c.trim()));
+  return {cols, rows};
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Column mapping
+// ═══════════════════════════════════════════════════════════════════════
+function buildMapUI() {
+  document.getElementById('ncols').textContent = S.cols.length;
+  document.getElementById('nrows').textContent = S.rows.length;
+
+  if (S.rows.length) {
+    const pv = S.cols.map((c,i) =>
+      `<b>${c||'col.'+(i+1)}</b>: ${S.rows[0][i]||'—'}`
+    ).join(' &nbsp;│&nbsp; ');
+    document.getElementById('prev-row').innerHTML = '👁 Prima înregistrare: '+pv;
+  }
+
+  const noneOpt = '<option value="-1">— Nu se folosește —</option>';
+  const colOpts = S.cols.map((c,i) =>
+    `<option value="${i}">${c||'(coloana '+(i+1)+')'}</option>`
+  ).join('');
+
+  const cg = document.getElementById('cg'); cg.innerHTML = '';
+  FIELDS_MAP.forEach(f => {
+    const best = guessCol(f.k, S.cols);
+    const star = f.req ? ' <span style="color:var(--err)">*</span>' : '';
+    const div = document.createElement('div'); div.className = 'fg';
+    div.innerHTML = `<label>${f.lbl}${star}</label><select id="m-${f.k}">${noneOpt}${colOpts}</select>`;
+    cg.appendChild(div);
+    if (best >= 0) div.querySelector('select').value = best;
+  });
+}
+
+const GUESS_PATS = {
+  name:        /elev|student|nume|prenume/i,
+  clasa:       /clas[aă]/i,
+  scoala:      /[șs]coal[aă]|unit|institu/i,
+  localitate:  /local|jude[tț]|ora[șs]|munic/i,
+  profesor:    /prof|cadru|[îi]nv[aăâ][țt]/i,
+  premiu:      /premiu|loc|distinc|men[tț]/i,
+};
+function guessCol(f, cols) {
+  const p = GUESS_PATS[f]; if (!p) return -1;
+  for (let i = 0; i < cols.length; i++) if (p.test(cols[i]||'')) return i;
+  return -1;
+}
+
+function applyMap() {
+  const m = {}; let ok = true;
+  FIELDS_MAP.forEach(f => {
+    const v = parseInt(document.getElementById('m-'+f.k).value);
+    m[f.k] = v;
+    if (f.req && v < 0) ok = false;
+  });
+  if (!ok) { sa('a2','error','❌ Câmpurile marcate cu * sunt obligatorii.'); return; }
+  ca('a2'); S.mapping = m;
+  buildStudents();
+  go(3);
+}
+
+function normPremiu(raw) {
+  const k = (raw||'').trim().toLowerCase();
+  return PNORM[k] || raw.trim().toUpperCase() || 'P';
+}
+function gCell(row,idx) { return idx>=0?(row[idx]||'').trim():''; }
+
+function buildStudents() {
+  const m = S.mapping;
+  S.students = S.rows
+    .map((r,i) => ({
+      id: i,
+      name:       gCell(r,m.name),
+      clasa:      gCell(r,m.clasa),
+      scoala:     gCell(r,m.scoala),
+      localitate: gCell(r,m.localitate),
+      profesor:   gCell(r,m.profesor),
+      premiu:     normPremiu(gCell(r,m.premiu)||'P'),
+    }))
+    .filter(s => s.name.length > 0);
+  renderTable();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Students table
+// ═══════════════════════════════════════════════════════════════════════
+function renderTable() {
+  const tb = document.getElementById('tb'); tb.innerHTML = '';
+  S.students.forEach((s,i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="color:var(--mu);font-size:.68rem">${i+1}</td>
+      <td><input type="text" value="${x(s.name)}" onchange="upd(${s.id},'name',this.value)" style="min-width:120px;width:100%"></td>
+      <td><input type="text" value="${x(s.clasa)}" onchange="upd(${s.id},'clasa',this.value)" style="width:55px"></td>
+      <td><input type="text" value="${x(s.scoala)}" onchange="upd(${s.id},'scoala',this.value)" style="min-width:110px;width:100%"></td>
+      <td><input type="text" value="${x(s.localitate)}" onchange="upd(${s.id},'localitate',this.value)" style="min-width:88px;width:100%"></td>
+      <td><input type="text" value="${x(s.profesor)}" onchange="upd(${s.id},'profesor',this.value)" style="min-width:88px;width:100%"></td>
+      <td><select onchange="upd(${s.id},'premiu',this.value)" style="min-width:100px">
+        ${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${s.premiu===k?'selected':''}>${v.label}</option>`).join('')}
+      </select></td>
+      <td><button class="dr" onclick="delRow(${s.id})" title="Șterge">✕</button></td>`;
+    tb.appendChild(tr);
+  });
+  updateStats();
+}
+function upd(id,f,v) { const s=S.students.find(s=>s.id===id); if(s){s[f]=v;updateStats();} }
+function delRow(id) { S.students=S.students.filter(s=>s.id!==id); renderTable(); }
+function addRow() {
+  S.students.push({id:Date.now(),name:'',clasa:'',scoala:'',localitate:'',profesor:'',premiu:'P'});
+  renderTable();
+  const inp = document.querySelectorAll('#tb td input[type=text]');
+  if (inp.length) inp[inp.length-6]?.focus();
+}
+function updateStats() {
+  const cnt={};
+  S.students.forEach(s=>{cnt[s.premiu]=(cnt[s.premiu]||0)+1;});
+  document.getElementById('sb').innerHTML =
+    `<div class="sc"><span class="sd" style="background:var(--p2)"></span>${S.students.length} elevi</div>`+
+    Object.entries(cnt).map(([k,v])=>
+      `<div class="sc"><span class="sd" style="background:${TYPES[k]?.col||'#999'}"></span>${v}×${TYPES[k]?.label||k}</div>`
+    ).join('');
+  const miss=[...new Set(S.students.map(s=>s.premiu))].filter(k=>!S.tmpls[k]);
+  const w=document.getElementById('tmpl-warn');
+  if(miss.length){w.style.display='';w.textContent='⚠️ Template lipsă: '+miss.map(k=>TYPES[k]?.label||k).join(', ')+'. Elevii respectivi vor fi omiși.';}
+  else w.style.display='none';
+}
+function x(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Calibration system
+// ═══════════════════════════════════════════════════════════════════════
+let calType = null;
+let calActiveField = null;
+let calScale = 1;
+
+function buildCalButtons() {
+  const c = document.getElementById('cal-buttons'); c.innerHTML = '';
+  Object.keys(S.tmpls).forEach(type => {
+    const btn = document.createElement('button');
+    btn.className = 'btn bo bsm';
+    btn.textContent = '📐 ' + (TYPES[type]?.label || type);
+    btn.onclick = () => openCalibration(type);
+    c.appendChild(btn);
+  });
+  document.getElementById('cal-hint').style.display = Object.keys(S.tmpls).length ? '' : 'none';
+}
+
+async function openCalibration(type) {
+  calType = type;
+  calActiveField = null;
+  document.getElementById('cal-title').textContent = TYPES[type]?.label || type;
+  document.getElementById('cal-overlay').style.display = 'flex';
+
+  // Render first page of template to canvas
+  const pdf = await pdfjsLib.getDocument({data: S.tmpls[type].slice(0), verbosity:0}).promise;
+  const page = await pdf.getPage(1);
+  const vp = page.getViewport({scale:1});
+
+  // Scale to fit preview width (~540px)
+  const maxW = Math.min(540, window.innerWidth * 0.55);
+  calScale = maxW / vp.width;
+  const scaledVp = page.getViewport({scale: calScale});
+
+  const canvas = document.getElementById('cal-canvas');
+  canvas.width = scaledVp.width;
+  canvas.height = scaledVp.height;
+  const ctx = canvas.getContext('2d');
+  await page.render({canvasContext: ctx, viewport: scaledVp}).promise;
+
+  renderCalDots();
+  renderCalFieldList();
+
+  // Click handler
+  canvas.onclick = (e) => {
+    if (!calActiveField) return;
+    const rect = canvas.getBoundingClientRect();
+    const xFrac = (e.clientX - rect.left) / canvas.width;
+    const yFrac = (e.clientY - rect.top) / canvas.height;
+    S.calib[calType][calActiveField] = {x: xFrac, y: yFrac};
+    renderCalDots();
+    renderCalFieldList();
+  };
+}
+
+function renderCalDots() {
+  // Remove old dots
+  document.querySelectorAll('.cal-dot').forEach(d=>d.remove());
+  const preview = document.getElementById('cal-preview');
+  const canvas = document.getElementById('cal-canvas');
+  const calib = S.calib[calType] || {};
+
+  CAL_FIELDS.forEach(f => {
+    const pos = calib[f.k];
+    if (!pos) return;
+    const dot = document.createElement('div');
+    dot.className = 'cal-dot';
+    dot.style.left = (pos.x * canvas.width) + 'px';
+    dot.style.top  = (pos.y * canvas.height) + 'px';
+    dot.title = f.lbl;
+    preview.appendChild(dot);
+  });
+}
+
+function renderCalFieldList() {
+  const container = document.getElementById('cal-fields');
+  container.innerHTML = '';
+  const calib = S.calib[calType] || {};
+
+  CAL_FIELDS.forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'cal-field' +
+      (calActiveField === f.k ? ' active' : '') +
+      (calib[f.k] ? ' placed' : '');
+    const pos = calib[f.k];
+    div.innerHTML = `<div class="cal-fname">${f.lbl}</div>
+      <div class="cal-fval" style="font-size:.73rem;color:var(--mu)">
+        ${pos ? `(${(pos.x*100).toFixed(0)}%, ${(pos.y*100).toFixed(0)}%)` : 'Click pe imagine pentru a plasa'}
+      </div>`;
+    div.onclick = () => {
+      calActiveField = f.k;
+      renderCalFieldList();
+      document.getElementById('cal-canvas').style.cursor = 'crosshair';
+    };
+    container.appendChild(div);
+  });
+}
+
+function saveCalibration() {
+  document.getElementById('cal-overlay').style.display = 'none';
+  calType = null; calActiveField = null;
+}
+
+function resetCalibration() {
+  if (!calType) return;
+  S.calib[calType] = {};
+  CAL_FIELDS.forEach(f => { S.calib[calType][f.k] = {...DEFAULT_POS[f.k]}; });
+  renderCalDots();
+  renderCalFieldList();
+}
+
+// Close on backdrop click
+document.getElementById('cal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) saveCalibration();
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// PDF generation with pdf-lib + embedded fonts + calibration
+// ═══════════════════════════════════════════════════════════════════════
+async function generate() {
+  const valid = S.students.filter(s => s.name.trim() && S.tmpls[s.premiu]);
+  if (!valid.length) {
+    sa('a4','error','❌ Niciun elev valid. Verificați că există template pentru premiile din tabel.');
+    return;
+  }
+  ca('a4'); go(5);
+  document.getElementById('prog').style.display = '';
+  document.getElementById('dg').style.display = 'none';
+  ca('a5'); S.pdfs = {};
+
+  const common = {
+    insp_general:     document.getElementById('ig').value.trim(),
+    insp_specialitate:document.getElementById('is').value.trim(),
+    concurs:          document.getElementById('co').value.trim(),
+    an_scolar:        document.getElementById('as2').value.trim(),
+    data_acordarii:   document.getElementById('da').value.trim(),
+    localitate_org:   document.getElementById('lo').value.trim(),
+  };
+
+  const groups = {};
+  valid.forEach(s => { (groups[s.premiu]||(groups[s.premiu]=[])).push(s); });
+  const types = Object.keys(groups);
+  let done = 0;
+
+  // Load fonts once
+  const fontRegBuf  = b64ToArrayBuffer(FONT_REG_B64);
+  const fontBoldBuf = b64ToArrayBuffer(FONT_BOLD_B64);
+
+  for (const type of types) {
+    document.getElementById('pt').textContent =
+      `Generez ${TYPES[type]?.label||type} (${groups[type].length} diplome)...`;
+    try {
+      S.pdfs[type] = await buildPDF(S.tmpls[type], groups[type], common, type, fontRegBuf, fontBoldBuf);
+    } catch(e) {
+      S.pdfs[type] = null;
+      console.error('[generate]', type, e);
+    }
+    done++;
+    document.getElementById('pbi').style.width = (done/types.length*100)+'%';
+  }
+
+  document.getElementById('prog').style.display = 'none';
+  renderDownloads(groups);
+}
+
+async function buildPDF(templateBuf, students, common, awardType, fontRegBuf, fontBoldBuf) {
+  const { PDFDocument, rgb } = PDFLib;
+
+  const outDoc = await PDFDocument.create();
+  outDoc.registerFontkit(fontkit);
+
+  // Embed custom fonts with full Romanian diacritics support
+  const fontReg  = await outDoc.embedFont(fontRegBuf);
+  const fontBold = await outDoc.embedFont(fontBoldBuf);
+
+  // Get calibration for this type
+  const calib = S.calib[awardType] || {};
+  function pos(key) {
+    return calib[key] || DEFAULT_POS[key] || {x:0.5, y:0.5};
+  }
+
+  for (const student of students) {
+    const tmplDoc = await PDFDocument.load(templateBuf.slice(0));
+    const [page] = await outDoc.copyPages(tmplDoc, [0]);
+    outDoc.addPage(page);
+
+    const pg = outDoc.getPages()[outDoc.getPageCount()-1];
+    const {width:W, height:H} = pg.getSize();
+    const sc = H / 841.89;
+
+    function draw(text, key, sizeBase, bold) {
+      if (!text) return;
+      const font = bold ? fontBold : fontReg;
+      const size = sizeBase * sc;
+      const p = pos(key);
+      const tw = font.widthOfTextAtSize(text, size);
+      // For centered fields (x ≈ 0.5), center on that x; for others, use as left anchor
+      const isCentered = p.x >= 0.4 && p.x <= 0.6;
+      const xPt = isCentered ? (W * p.x) - tw/2 : W * p.x - (bold ? 0 : tw); // right-align if x>0.6
+      const isRight = p.x > 0.6;
+      pg.drawText(text, {
+        x: isRight ? W * p.x - tw : (isCentered ? (W - tw)/2 : W * p.x),
+        y: H * (1 - p.y),
+        size, font,
+        color: rgb(0.05, 0.05, 0.1),
+      });
+    }
+
+    // Draw each field using calibrated positions
+    draw(common.concurs,                          'concurs',           12, true );
+    draw(student.name,                            'name',              14, true );
+    draw(student.clasa   ? 'Clasa '+student.clasa : '', 'clasa',      12, false);
+    draw(student.scoala,                          'scoala',            12, false);
+    draw(student.localitate,                      'localitate',        12, false);
+    draw(student.profesor ? 'Prof. '+student.profesor : '', 'profesor',12, false);
+    draw(AWARD_LABELS[awardType]||awardType,       'premiu',           14, true );
+    draw(common.an_scolar ? 'Anul scolar '+common.an_scolar : '', 'an_scolar', 10, false);
+    draw(common.data_acordarii,                   'data_acordarii',    10, false);
+    draw(common.localitate_org,                   'localitate_org',    10, false);
+    draw(common.insp_general,                     'insp_general',       9, false);
+    draw(common.insp_specialitate,                'insp_specialitate',  9, false);
+  }
+
+  return await outDoc.save();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Downloads
+// ═══════════════════════════════════════════════════════════════════════
+function renderDownloads(groups) {
+  const dg = document.getElementById('dg');
+  dg.innerHTML = ''; dg.style.display = 'grid';
+  let anyOk=false, total=0;
+
+  Object.entries(S.pdfs).forEach(([type,bytes]) => {
+    const cnt=groups[type]?.length||0;
+    const inf=TYPES[type]||{label:type,col:'#999'};
+    const card=document.createElement('div'); card.className='dc';
+    const btn=document.createElement('button'); btn.className='dbtn';
+    btn.disabled=!bytes;
+    btn.textContent=bytes?'⬇ Descarcă PDF':'✕ Eroare';
+    if(bytes) btn.onclick=()=>dl(bytes,'Diplome_'+inf.label.replace(/\s/g,'_')+'.pdf');
+    card.innerHTML=`<span class="dbadge" style="background:${inf.col}">${inf.label}</span>
+      <div class="dcnt">${cnt}</div><div class="dlbl">diplome</div>`;
+    card.appendChild(btn);
+    dg.appendChild(card);
+    if(bytes){anyOk=true;total+=cnt;}
+  });
+
+  if (anyOk && Object.keys(S.pdfs).length > 1) {
+    const all=document.createElement('div'); all.className='dall';
+    const ab=document.createElement('button'); ab.className='dbtn';
+    ab.textContent=`⬇ Descarcă toate diplomele (${total} fișiere separate)`;
+    ab.onclick=dlAll;
+    all.innerHTML='<div style="font-size:.78rem;font-weight:600;color:var(--ok);margin-bottom:6px">📦 Descarcă tot</div>';
+    all.appendChild(ab); dg.appendChild(all);
+  }
+
+  if (!anyOk) sa('a5','error','❌ Generarea a eșuat. Verificați că template-urile sunt PDF-uri valide (nu protejate sau corupte).');
+  else sa('a5','success',`✓ ${total} diplome generate! Fișierele sunt gata de descărcare.`);
+}
+
+function dl(bytes, name) {
+  const blob=new Blob([bytes],{type:'application/pdf'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),8000);
+}
+function dlAll() {
+  Object.entries(S.pdfs).forEach(([t,b],i)=>{
+    if(!b) return;
+    setTimeout(()=>dl(b,'Diplome_'+(TYPES[t]?.label||t).replace(/\s/g,'_')+'.pdf'), i*500);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Helpers
+// ═══════════════════════════════════════════════════════════════════════
+function sa(id,type,msg){
+  const cls={info:'ai',success:'as',warn:'aw',error:'ae'}[type]||'ai';
+  document.getElementById(id).innerHTML=`<div class="al ${cls}">${msg}</div>`;
+}
+function ca(id){document.getElementById(id).innerHTML='';}
+
+function resetAll(){
+  Object.assign(S,{tabel:null,tmpls:{},cols:[],rows:[],mapping:{},students:[],pdfs:{},calib:{}});
+  document.getElementById('ft').value='';
+  document.getElementById('zu').classList.remove('ok');
+  document.getElementById('lt').textContent='Click sau trage fișierul PDF cu tabelul elevilor';
+  ['I','II','III','M','P'].forEach(t=>{
+    document.getElementById('tz-'+t).classList.remove('ok');
+    document.getElementById('tl-'+t).textContent='Click / trage PDF';
+    const inp=document.querySelector('#tz-'+t+' input[type=file]');
+    if(inp) inp.value='';
+  });
+  document.getElementById('btn-parse').disabled=true;
+  ca('a1'); go(1);
+}
+
+// Drag & drop
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('.uz,.tz').forEach(zone=>{
+    zone.addEventListener('dragover', e=>{e.preventDefault();zone.classList.add('drag');});
+    zone.addEventListener('dragleave', ()=>zone.classList.remove('drag'));
+    zone.addEventListener('drop', e=>{
+      e.preventDefault(); zone.classList.remove('drag');
+      const inp=zone.querySelector('input[type=file]');
+      if(inp&&e.dataTransfer.files.length){
+        Object.defineProperty(inp,'files',{value:e.dataTransfer.files,configurable:true});
+        inp.dispatchEvent(new Event('change'));
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
